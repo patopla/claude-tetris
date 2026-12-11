@@ -51,6 +51,15 @@ const resetRecordsBtn = document.getElementById('reset-records-btn');
 const RECORDS_KEY = 'tetris-records';
 const MAX_RECORDS = 5;
 
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const menuRestartBtn = document.getElementById('menu-restart-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const menuControls = document.getElementById('menu-controls');
+const startLevelSelect = document.getElementById('start-level');
+
+// Nivel inicial elegido en el menú de pausa (persiste entre partidas)
+let startLevel = 1, activeStartLevel = 1; // activeStartLevel: el de la partida en curso
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, combo, maxCombo, records;
 
 function createBoard() {
@@ -117,7 +126,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
+    level = Math.max(activeStartLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -359,14 +368,23 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    closePauseMenu();
     lastTime = performance.now();
+    dropAccum = 0;
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    startLevelSelect.value = String(startLevel);
+    pauseMenu.classList.remove('hidden');
+    resumeBtn.focus();
   }
+}
+
+// Oculta el menú y quita el foco para que Enter/Space no activen botones ni el juego
+function closePauseMenu() {
+  pauseMenu.classList.add('hidden');
+  menuControls.classList.add('hidden');
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 
 function loop(ts) {
@@ -389,7 +407,8 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  activeStartLevel = startLevel;
+  level = activeStartLevel;
   paused = false;
   gameOver = false;
   combo = 0;
@@ -397,13 +416,14 @@ function init() {
   recordsEl.classList.add('hidden');
   nameForm.classList.add('hidden');
   restartBtn.textContent = 'Reiniciar';
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  closePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -411,7 +431,7 @@ function init() {
 document.addEventListener('keydown', e => {
   // Con un campo de texto enfocado, las teclas no son controles del juego
   if (e.target instanceof HTMLInputElement) return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -440,6 +460,12 @@ restartBtn.addEventListener('click', () => {
   // si había un récord pendiente de nombre, se guarda en vez de perderlo
   if (gameOver && !nameForm.classList.contains('hidden')) submitName();
   init();
+});
+resumeBtn.addEventListener('click', togglePause);
+menuRestartBtn.addEventListener('click', init);
+controlsBtn.addEventListener('click', () => menuControls.classList.toggle('hidden'));
+startLevelSelect.addEventListener('change', () => {
+  startLevel = parseInt(startLevelSelect.value, 10) || 1;
 });
 
 nameForm.addEventListener('submit', e => {
