@@ -86,6 +86,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+### Tabla de records
+
+Al cargar se muestra una pantalla de inicio con el **top 5** de puntuaciones, el **mejor combo** y las **líneas máximas**; la partida empieza al pulsar **Jugar**. Si al terminar la puntuación entra en el top 5, aparece un campo de nombre (máx. 12 caracteres) y un botón **Guardar**; la fila se resalta. Los datos se guardan en `localStorage` (clave `tetris-records`) y el botón **Resetear records** los borra (con confirmación).
+
 ---
 
 ## Cómo funciona

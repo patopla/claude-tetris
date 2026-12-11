@@ -160,3 +160,133 @@ kbd {
 #restart-btn:hover {
   background: #9bbdff;
 }
+
+/* ---- Records ---- */
+.records.hidden,
+.name-form.hidden {
+  display: none;
+}
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 260px;
+}
+
+.records-title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #555570;
+  font-weight: 600;
+}
+
+#records-list {
+  width: 100%;
+  padding-left: 22px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  color: #aaa;
+  text-align: left;
+}
+
+#records-list li {
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+#records-list li:not(.empty) {
+  display: list-item;
+}
+
+#records-list .rec-name {
+  display: inline-block;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+#records-list .rec-score {
+  float: right;
+  color: #7aa2f7;
+}
+
+#records-list li.highlight {
+  background: rgba(255, 213, 79, 0.2);
+  color: #ffd54f;
+  font-weight: 700;
+}
+
+#records-list li.highlight .rec-score {
+  color: #ffd54f;
+}
+
+#records-list li.empty {
+  color: #444460;
+}
+
+.records-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #888;
+}
+
+.records-stats b {
+  color: #7aa2f7;
+}
+
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+#name-msg {
+  font-size: 13px;
+  color: #ffd54f;
+  font-weight: 700;
+}
+
+.name-row {
+  display: flex;
+  gap: 6px;
+}
+
+#name-input {
+  width: 140px;
+  background: #1a1a25;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #e0e0e0;
+  font-size: 13px;
+  user-select: text;
+}
+
+#save-btn,
+#reset-records-btn {
+  background: #22223a;
+  color: #aaa;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#save-btn {
+  background: #7aa2f7;
+  color: #0f0f17;
+  font-weight: 700;
+  border: none;
+}
+
+#reset-records-btn:hover {
+  color: #e57373;
+  border-color: #e57373;
+}

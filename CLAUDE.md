@@ -22,6 +22,7 @@ npx serve .   # o: python3 -m http.server 8000
 - **Bucle**: `loop(ts)` con `requestAnimationFrame` acumula `dropAccum` y baja una fila al superar `dropInterval`. `animId` se cancela en pausa, game over y `init()`; reanudar llama a `loop` a mano con `lastTime` reiniciado.
 - **Puntuación/nivel**: `LINE_SCORES[n] * level`; soft drop +1 por fila, hard drop +2 por celda; nivel = `floor(lines/10)+1`; `dropInterval = max(100, 1000 - (level-1)*90)`. El `dropInterval` se recalcula solo en `clearLines`.
 - **Entrada**: un único `keydown` global (flechas, `X` rotar, Space hard drop, `P` pausa); ignora teclas si `paused || gameOver`.
+- **Records**: `localStorage['tetris-records']` = `{ top: [{name, score, lines, level, date}] (máx. 5), bestCombo, maxLines }`; `loadRecords`/`saveRecords` con try/catch. `combo`/`maxCombo` se actualizan en `lockPiece` (`clearLines` devuelve las filas limpiadas) y se reinician en `init()`. Al cargar, `showStartScreen()` muestra el overlay con la tabla y `#restart-btn` ("Jugar") llama a `init()`; mientras no hay partida `gameOver = true` bloquea el teclado. El `keydown` global ignora todo si el target es un `<input>`. `endGame` guarda estadísticas y muestra `#name-form` si la puntuación entra al top; ids nuevos: `records`, `records-list`, `best-combo`, `max-lines`, `name-form`, `name-input`, `reset-records-btn`.
 - **Estado**: variables globales declaradas en una línea (`board, current, next, score, ...`) e inicializadas en `init()`, que también sirve de reinicio (botón `#restart-btn`).
 
 ## Acoplamientos a tener en cuenta
