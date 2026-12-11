@@ -378,7 +378,11 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
-  if (document.activeElement === skinSelect) return;
+  if (document.activeElement === skinSelect) {
+    // Escape/Enter cierran el desplegable: devolver el foco al juego
+    if (e.code === 'Escape' || e.code === 'Enter') skinSelect.blur();
+    return;
+  }
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
