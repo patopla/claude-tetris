@@ -20,12 +20,13 @@ npx serve .   # o: python3 -m http.server 8000
 - **Piezas**: `{ type, shape, x, y }`, con `shape` como matriz copiada de `PIECES`. `rotateCW` = transpuesta + inversión; `tryRotate` prueba kicks horizontales `[0, -1, 1, -2, 2]` (no es SRS).
 - **Ciclo de pieza**: `spawn()` (current = next, genera nueva next, detecta game over si colisiona al aparecer) → movimiento → `lockPiece()` = `merge()` + `clearLines()` + `spawn()`.
 - **Bucle**: `loop(ts)` con `requestAnimationFrame` acumula `dropAccum` y baja una fila al superar `dropInterval`. `animId` se cancela en pausa, game over y `init()`; reanudar llama a `loop` a mano con `lastTime` reiniciado.
-- **Puntuación/nivel**: `LINE_SCORES[n] * level`; soft drop +1 por fila, hard drop +2 por celda; nivel = `floor(lines/10)+1`; `dropInterval = max(100, 1000 - (level-1)*90)`. El `dropInterval` se recalcula solo en `clearLines`.
-- **Entrada**: un único `keydown` global (flechas, `X` rotar, Space hard drop, `P` pausa); ignora teclas si `paused || gameOver`.
+- **Puntuación/nivel**: `LINE_SCORES[n] * level`; soft drop +1 por fila, hard drop +2 por celda; nivel = `floor(lines/10)+1`; `dropInterval = max(100, 1000 - (level-1)*90)`. El `dropInterval` se calcula en `init()` (desde `startLevel`) y se recalcula en `clearLines` (que usa `activeStartLevel`, el nivel inicial de la partida en curso, no el pendiente del selector).
+- **Entrada**: un único `keydown` global (flechas, `X` rotar, Space hard drop, `P`/`Escape` abren-cierran el menú de pausa); ignora el resto de teclas si `paused || gameOver`. Al cerrar el menú se hace `blur()` del foco y se reinician `lastTime`/`dropAccum`.
 - **Estado**: variables globales declaradas en una línea (`board, current, next, score, ...`) e inicializadas en `init()`, que también sirve de reinicio (botón `#restart-btn`).
 
 ## Acoplamientos a tener en cuenta
 
 - Tamaño del canvas: `width`/`height` de `<canvas id="board">` en `index.html` deben ser `COLS*BLOCK` × `ROWS*BLOCK` (hoy 300×600); no se derivan automáticamente.
-- `game.js` obtiene elementos del DOM por id (`board`, `next-canvas`, `score`, `lines`, `level`, `overlay`, `overlay-title`, `overlay-score`, `restart-btn`); renombrar ids en `index.html` rompe el script. El overlay se muestra/oculta con la clase `hidden` (definida en `style.css`) y sirve para PAUSA y GAME OVER.
+- `game.js` obtiene elementos del DOM por id (`board`, `next-canvas`, `score`, `lines`, `level`, `overlay`, `overlay-title`, `overlay-score`, `restart-btn`, `pause-menu`, `resume-btn`, `menu-restart-btn`, `controls-btn`, `menu-controls`, `start-level`); renombrar ids en `index.html` rompe el script. `#overlay` sirve solo para GAME OVER; la pausa usa `#pause-menu`. Ambos se muestran/ocultan con la clase `hidden` (en `style.css`).
+- `startLevel` (elegido en el menú de pausa) persiste entre partidas: `init()` lo usa para `level` y `dropInterval`, y `clearLines` aplica `max(startLevel, floor(lines/10)+1)`.
 - La vista previa (`drawNext`) usa su propio canvas 120×120 con bloques de 30 px.
