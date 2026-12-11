@@ -92,6 +92,10 @@ Al cargar se muestra una pantalla de inicio con el **top 5** de puntuaciones, el
 
 ---
 
+## Skins
+
+El selector **SKIN** del panel lateral cambia el aspecto en caliente: **Retro** (colores planos), **Neon** (fondo negro con brillo `shadowBlur`), **Pastel** (colores suaves y esquinas redondeadas) y **Pixel art** (textura de píxeles sobre cada bloque). La elección se guarda en `localStorage` (`tetris-skin`).
+
 ## Cómo funciona
 
 El juego se compone de tres archivos que cooperan:
